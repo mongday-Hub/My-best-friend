@@ -1,623 +1,1374 @@
-```html
-<!-- ... existing code ... -->
-            <!-- Voice Status & Bulk Audio Manager Panel -->
-            <div id="voiceBadge" class="mb-4 px-4 py-3 bg-white/90 rounded-3xl border-2 border-sky-200 shadow-sm flex flex-col gap-2.5 text-xs text-slate-600">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-base">👧🏻</span>
-                        <span>โหมดเสียงอ่าน: <strong id="voiceNameDisplay" class="text-pink-600">กำลังเตรียมเสียงเด็กผู้หญิง...</strong></span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span id="clipCountDisplay" class="bg-emerald-100 text-emerald-700 border border-emerald-300 font-bold px-3 py-1 rounded-full">🎙️ เสียงน้องเอ็นโดะ: 0/21 ประโยค</span>
-                        <button onclick="resetProgress()" class="text-slate-400 hover:text-rose-500 underline font-medium">เริ่มนับดาวใหม่</button>
-                    </div>
-                </div>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Best Friend - Kids Interactive Reader</title>
+  <style>
+    :root {
+      --bg-grad-1: #FFF7ED;
+      --bg-grad-2: #FEF3C7;
+      --bg-grad-3: #E0F2FE;
+      --primary: #F97316;
+      --primary-dark: #EA580C;
+      --secondary: #0EA5E9;
+      --secondary-dark: #0284C7;
+      --accent-green: #10B981;
+      --accent-green-dark: #059669;
+      --accent-pink: #EC4899;
+      --accent-purple: #8B5CF6;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --border-soft: #E2E8F0;
+      --highlight-bg: #FEF08A;
+      --highlight-border: #F59E0B;
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.10);
+    }
 
-                <!-- Bulk Upload & Persistent Storage Controls -->
-                <div class="pt-2 border-t border-dashed border-sky-200 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="triggerBulkAudioUpload()" class="toy-btn flex items-center gap-1.5 bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white border-2 border-emerald-600 px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-bold shadow-[0_3px_0_#059669]">
-                            <span>📂</span>
-                            <span>อัปโหลดชุดไฟล์เสียง (Bulk Upload)</span>
-                        </button>
-                        <button id="clearAllAudioBtn" onclick="openClearAudioModal()" class="hidden toy-btn flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 px-3 py-1.5 rounded-2xl text-xs font-bold">
-                            <span>🗑️</span>
-                            <span>ล้างเสียงที่บันทึกไว้ทั้งหมด</span>
-                        </button>
-                    </div>
-                    <span class="text-[11px] text-slate-500">💾 บันทึกลงเครื่องถาวร (รองรับ line_01.mp3 - line_21.mp3)</span>
-                </div>
-            </div>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-            <!-- Hidden Audio File Inputs -->
-            <input type="file" id="audioUploadInput" accept="audio/*" class="hidden" onchange="handleAudioFileSelected(event)">
-            <input type="file" id="bulkAudioUploadInput" accept="audio/*" multiple class="hidden" onchange="handleBulkAudioFilesSelected(event)">
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Sarabun", sans-serif;
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 110px;
+    }
 
-            <!-- Custom Confirm Modal for Clearing Saved Audio (No confirm() used) -->
-            <div id="clearAudioModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-                <div class="bg-white rounded-3xl border-4 border-rose-300 p-6 max-w-sm w-full shadow-2xl text-center space-y-4">
-                    <div class="w-14 h-14 mx-auto rounded-full bg-rose-100 text-rose-500 flex items-center justify-center text-3xl">🗑️</div>
-                    <h3 class="text-lg font-bold text-slate-800">ล้างไฟล์เสียงที่บันทึกไว้ทั้งหมด?</h3>
-                    <p class="text-sm text-slate-600">ไฟล์เสียงของน้องเอ็นโดะที่บันทึกไว้ในเครื่องจะถูกลบออกทั้งหมด และแอปจะกลับไปใช้เสียงอ่านสำรอง</p>
-                    <div class="flex items-center justify-center gap-3 pt-2">
-                        <button onclick="closeClearAudioModal()" class="toy-btn flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 py-2.5 rounded-2xl font-bold text-sm">
-                            ยกเลิก
-                        </button>
-                        <button onclick="confirmClearAllAudio()" class="toy-btn flex-1 bg-rose-500 hover:bg-rose-600 text-white border-2 border-rose-600 py-2.5 rounded-2xl font-bold text-sm shadow-[0_3px_0_#E11D48]">
-                            ยืนยันการลบ
-                        </button>
-                    </div>
-                </div>
-            </div>
+    .app-container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+    }
 
-            <!-- Sentences Cards List -->
-            <main id="sentencesContainer" class="space-y-3.5">
-<!-- ... existing code ... -->
-        // Audio clip registry per sentence id (supports uploaded/recorded Object URLs & IndexedDB persistence)
-        const sentenceAudioClips = {};
-        const audioUrlCache = new Map();
-        const sharedAudioPlayer = new Audio();
-        sharedAudioPlayer.preload = 'auto';
+    /* Header Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 50%, #F6D365 100%);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 4px solid #FFFFFF;
+      margin-bottom: 16px;
+    }
 
-        let playbackToken = 0;
-        let speechSafetyTimer = null;
-        let speechUnlocked = false;
-        let pendingUploadSentenceIndex = null;
-        let mediaRecorder = null;
-        let recordedChunks = [];
-        let recordingSentenceIndex = null;
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
 
-        // Helper to manage clean objectURL caching & revocation per sentenceId
-        function setCachedSentenceAudioUrl(sentenceId, blob) {
-            const id = Number(sentenceId);
-            revokeCachedSentenceAudioUrl(id);
-            const objectUrl = URL.createObjectURL(blob);
-            audioUrlCache.set(id, objectUrl);
-            sentenceAudioClips[id] = objectUrl;
-            return objectUrl;
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.9);
+      color: #D97706;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .hero-title {
+      margin: 4px 0;
+      font-size: 28px;
+      font-weight: 900;
+      color: #1E293B;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .hero-subtitle {
+      margin: 0 0 14px 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    /* Star & Audio Counter Bar */
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 12px 14px;
+      border-radius: 20px;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: #FFFBEB;
+      color: #B45309;
+      border: 2px solid #FDE68A;
+    }
+
+    .stat-chip.voice {
+      background: #ECFDF5;
+      color: #047857;
+      border-color: #A7F3D0;
+    }
+
+    /* Control Panel */
+    .control-panel {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 2px solid #F1F5F9;
+      margin-bottom: 18px;
+    }
+
+    .panel-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .panel-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 16px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+      font-family: inherit;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #34D399 0%, #10B981 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #059669;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #0284C7;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #FB923C 0%, #F97316 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #EA580C;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #A78BFA 0%, #8B5CF6 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #7C3AED;
+    }
+
+    .btn-soft {
+      background: #F1F5F9;
+      color: #334155;
+      border: 2px solid #E2E8F0;
+    }
+
+    .btn-danger-soft {
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 2px solid #FECACA;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: #FFFFFF;
+      color: #0284C7;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .upload-box {
+      background: #F0FDF4;
+      border: 2px dashed #34D399;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .upload-info {
+      font-size: 13px;
+      color: #065F46;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+      display: none;
+    }
+
+    .status-toast.show {
+      display: block;
+    }
+
+    /* Sentence Cards */
+    .sentence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sentence-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      border: 3px solid #FFFFFF;
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+      position: relative;
+    }
+
+    .sentence-card:hover {
+      border-color: #BAE6FD;
+    }
+
+    .sentence-card.active {
+      background: var(--highlight-bg);
+      border-color: var(--highlight-border);
+      transform: scale(1.015);
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.22);
+    }
+
+    .sentence-card.completed {
+      border-color: #A7F3D0;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .num-badge {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: #E0F2FE;
+      color: #0369A1;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .sentence-card.active .num-badge {
+      background: #F59E0B;
+      color: #FFFFFF;
+    }
+
+    .sentence-card.completed .num-badge {
+      background: #10B981;
+      color: #FFFFFF;
+    }
+
+    .en-text-wrap {
+      flex: 1;
+    }
+
+    .en-text {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: #0F172A;
+      margin: 0;
+    }
+
+    .voice-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ECFDF5;
+      color: #059669;
+    }
+
+    .voice-tag.tts {
+      background: #F1F5F9;
+      color: #64748B;
+    }
+
+    .th-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #FFF7ED;
+      border-left: 4px solid #F97316;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #9A3412;
+      display: none;
+    }
+
+    .th-box.show {
+      display: block;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #E2E8F0;
+    }
+
+    .action-left, .action-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .icon-btn.play {
+      background: #E0F2FE;
+      border-color: #7DD3FC;
+      color: #0369A1;
+    }
+
+    .icon-btn.translate {
+      background: #FFF7ED;
+      border-color: #FED7AA;
+      color: #C2410C;
+    }
+
+    .icon-btn.upload {
+      background: #ECFDF5;
+      border-color: #6EE7B7;
+      color: #047857;
+    }
+
+    .icon-btn.record {
+      background: #FDF2F8;
+      border-color: #FBCFE8;
+      color: #BE185D;
+    }
+
+    .icon-btn.recording {
+      background: #EF4444;
+      border-color: #DC2626;
+      color: #FFFFFF;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    /* Bottom Floating Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 2px solid #E2E8F0;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      z-index: 100;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .dock-btn {
+      flex: 1;
+      max-width: 240px;
+      padding: 14px 18px;
+      font-size: 17px;
+      border-radius: 20px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0 0 10px 0;
+    }
+
+    .modal-desc {
+      font-size: 15px;
+      color: #475569;
+      margin: 0 0 20px 0;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 300;
+    }
+
+    /* Hidden file inputs */
+    .hidden-input {
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      .hero-title { font-size: 24px; }
+      .en-text { font-size: 18px; }
+      .dock-btn { font-size: 15px; padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-container">
+    <!-- Hero Header -->
+    <div class="hero-card">
+      <div class="hero-badges">
+        <span class="badge-pill">🌸 Montri Suksa School • K.3</span>
+        <span class="badge-pill">👧 Anyada Boonwern (Endo)</span>
+      </div>
+      <h1 class="hero-title">🌈 My Best Friend 🌟</h1>
+      <p class="hero-subtitle">แตะที่ประโยคเพื่อฟังเสียงอ่าน หรือกดปุ่มแปลภาษาไทยด้านล่างได้เลย!</p>
+
+      <div class="stats-bar">
+        <div class="stat-chip" id="starCounter">⭐ ดาวสะสม: 0 / 21</div>
+        <div class="stat-chip voice" id="voiceCounter">🎙️ เสียงน้องเอ็นโดะ: 0 / 21</div>
+        <button type="button" class="btn btn-soft btn-sm" id="btnSoundFx">🔊 เอฟเฟกต์: เปิด</button>
+      </div>
+    </div>
+
+    <!-- Main Controls & Bulk Audio Upload -->
+    <div class="control-panel">
+      <div class="upload-box">
+        <div class="upload-info">
+          📂 <strong>ใส่เสียงน้องเอ็นโดะ (บันทึกลงเครื่องถาวร)</strong><br />
+          เลือกไฟล์ <code>line_01.mp3</code> – <code>line_21.mp3</code> พร้อมกันรวดเดียวได้เลย
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-green btn-sm" id="btnBulkUpload">
+            📂 อัปโหลดชุดไฟล์เสียง
+          </button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="btnClearVoices">
+            🗑️ ล้างเสียงทั้งหมด
+          </button>
+        </div>
+        <input type="file" id="bulkAudioInput" class="hidden-input" accept="audio/*" multiple />
+      </div>
+
+      <div id="statusToast" class="status-toast"></div>
+
+      <div class="panel-row" style="margin-top: 12px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:13px; font-weight:800; color:#475569;">🐢 ความเร็วเสียง:</span>
+          <div class="speed-group" id="speedGroup">
+            <button type="button" class="speed-btn" data-rate="0.78">ช้า</button>
+            <button type="button" class="speed-btn active" data-rate="0.95">ปกติ</button>
+            <button type="button" class="speed-btn" data-rate="1.15">เร็ว</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft btn-sm" id="btnToggleAllThai">🇹🇭 แปลทั้งหมด</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnResetStars">🔄 เริ่มนับดาวใหม่</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sentence Cards Container -->
+    <div class="sentence-list" id="sentenceList"></div>
+  </div>
+
+  <!-- Bottom Floating Action Bar -->
+  <div class="bottom-dock">
+    <button type="button" class="btn btn-orange dock-btn" id="btnReadAll">
+      ▶️ อ่านทั้งหมด
+    </button>
+    <button type="button" class="btn btn-blue dock-btn" id="btnStopAll">
+      ⏹️ หยุดอ่าน
+    </button>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card">
+      <h3 class="modal-title">🗑️ ล้างไฟล์เสียงที่บันทึกไว้ทั้งหมด?</h3>
+      <p class="modal-desc">ไฟล์เสียงของน้องเอ็นโดะที่บันทึกไว้ในเครื่องจะถูกลบออกทั้งหมด และแอปจะกลับไปใช้เสียงเด็กผู้หญิงสำรอง</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-soft" id="btnCancelClear">ยกเลิก</button>
+        <button type="button" class="btn btn-danger-soft" id="btnConfirmClear">ยืนยันการลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single Sentence Hidden File Input -->
+  <input type="file" id="singleAudioInput" class="hidden-input" accept="audio/*" />
+
+  <script>
+    const STORY_DATA = [
+      { id: 1, en: "Good morning, everyone!", th: "สวัสดีตอนเช้าค่ะทุกคน!" },
+      { id: 2, en: "My name is Anyada Boonwern. You can call me Endo. I am 5 years of age.", th: "หนูชื่อ อัญญาดา บุญเวิ่น เรียกหนูว่า เอ็นโดะ ก็ได้ค่ะ หนูอายุ 5 ขวบแล้วค่ะ" },
+      { id: 3, en: "And I am a student from Montri Suksa School in kindergarten 3.", th: "และหนูเป็นนักเรียนจากโรงเรียนมนตรีศึกษา ชั้นอนุบาล 3 ค่ะ" },
+      { id: 4, en: "My Best Friend", th: "เพื่อนรักของหนู" },
+      { id: 5, en: "Today, I want to tell you about my best friend.", th: "วันนี้หนูอยากจะเล่าเรื่องเพื่อนรักของหนูให้ทุกคนฟังค่ะ" },
+      { id: 6, en: "My best friend is Anfew.", th: "เพื่อนรักของหนูชื่อ อันฟิว ค่ะ" },
+      { id: 7, en: "He is kind, and fun.", th: "เขาเป็นคนใจดี และสนุกสนานมากค่ะ" },
+      { id: 8, en: "When I am sad, my best friend stays by my side.", th: "เวลาที่หนูเศร้า เพื่อนรักของหนูจะคอยอยู่เคียงข้างหนูเสมอ" },
+      { id: 9, en: "My best friend is special to me because we care and share.", th: "เพื่อนรักของหนูเป็นคนพิเศษสำหรับหนู เพราะเราดูแลและแบ่งปันกันค่ะ" },
+      { id: 10, en: "We may like different things.", th: "เราอาจจะชอบอะไรที่แตกต่างกัน" },
+      { id: 11, en: "We may have different ideas.", th: "เราอาจจะมีความคิดที่แตกต่างกัน" },
+      { id: 12, en: "But that is okay.", th: "แต่นั่นก็ไม่เป็นไรเลยค่ะ" },
+      { id: 13, en: "A good friend does not have to be the same.", th: "เพื่อนที่ดีไม่จำเป็นต้องเหมือนกันทุกอย่าง" },
+      { id: 14, en: "A good friend is someone who makes your heart feel safe, someone who makes you smile, and someone who says, “I am here for you.”", th: "เพื่อนที่ดีคือคนที่ทำให้หัวใจของเรารู้สึกปลอดภัย ทำให้เรายิ้มได้ และเป็นคนที่คอยบอกว่า “เราอยู่ตรงนี้เพื่อเธอนะ”" },
+      { id: 15, en: "My best friend teaches me that friendship is not about having the most toys or being the best.", th: "เพื่อนรักสอนให้หนูรู้ว่า มิตรภาพไม่ใช่เรื่องของการมีของเล่นเยอะที่สุด หรือการเป็นที่หนึ่ง" },
+      { id: 16, en: "Friendship is about kind hearts, helping hands, and happy smiles.", th: "แต่มิตรภาพคือจิตใจที่ดีงาม การช่วยเหลือซึ่งกันและกัน และรอยยิ้มที่มีความสุขค่ะ" },
+      { id: 17, en: "So, to my best friend, thank you for playing with me, laughing with me, and being there for me.", th: "ดังนั้น ถึงเพื่อนรักของหนู ขอบคุณที่เล่นด้วยกัน หัวเราะด้วยกัน และคอยอยู่เคียงข้างกันเสมอนะ" },
+      { id: 18, en: "You are my friend, today and tomorrow.", th: "เธอคือเพื่อนของหนู ทั้งในวันนี้และวันพรุ่งนี้" },
+      { id: 19, en: "And wherever we go, I hope our friendship will always grow!", th: "และไม่ว่าเราจะไปที่ไหน หนูหวังว่ามิตรภาพของเราจะเติบโตขึ้นเสมอไปค่ะ!" },
+      { id: 20, en: "A friend like you is hard to find, because you are one of a kind!", th: "เพื่อนที่ดีอย่างเธอช่างหายาก เพราะเธอเป็นคนพิเศษหนึ่งเดียวในโลกเลย!" },
+      { id: 21, en: "Thank you, everyone! Have a happy day!", th: "ขอบคุณค่ะทุกคน! ขอให้เป็นวันที่แสนสุขนะคะ!" }
+    ];
+
+    // App State
+    let playbackRate = 0.95;
+    let soundFxEnabled = true;
+    let allThaiShown = false;
+    let isReadingAll = false;
+    let currentPlayingId = null;
+    let playbackToken = 0;
+    let speechSafetyTimer = null;
+    let pendingSingleUploadId = null;
+
+    const completedSet = new Set();
+    const translatedSet = new Set();
+    const audioBlobMap = new Map();     // id -> Blob
+    const audioUrlCache = new Map();    // id -> ObjectURL
+
+    // Shared Audio Player
+    const sharedAudio = new Audio();
+    sharedAudio.preload = "auto";
+
+    // Recording State
+    let mediaRecorder = null;
+    let recordingChunks = [];
+    let recordingSentenceId = null;
+
+    // IndexedDB Setup
+    const DB_NAME = "EndoBestFriendReaderDB";
+    const STORE_NAME = "sentenceVoices";
+
+    function openVoiceDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error("IndexedDB not supported"));
+          return;
         }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
 
-        function revokeCachedSentenceAudioUrl(sentenceId) {
-            const id = Number(sentenceId);
-            if (audioUrlCache.has(id)) {
-                const oldUrl = audioUrlCache.get(id);
-                if (oldUrl && oldUrl.startsWith('blob:')) {
-                    URL.revokeObjectURL(oldUrl);
-                }
-                audioUrlCache.delete(id);
-            }
-            if (sentenceAudioClips[id]) {
-                delete sentenceAudioClips[id];
-            }
-        }
+    async function saveVoiceToDB(id, blob) {
+      audioBlobMap.set(id, blob);
+      if (audioUrlCache.has(id)) {
+        URL.revokeObjectURL(audioUrlCache.get(id));
+        audioUrlCache.delete(id);
+      }
+      try {
+        const db = await openVoiceDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(blob, id);
+      } catch (err) {
+        console.warn("DB save warning:", err);
+      }
+    }
 
-        function revokeAllCachedAudioUrls() {
-            for (const [id, url] of audioUrlCache.entries()) {
-                if (url && url.startsWith('blob:')) {
-                    URL.revokeObjectURL(url);
-                }
-                delete sentenceAudioClips[id];
-            }
-            audioUrlCache.clear();
-            for (const key of Object.keys(sentenceAudioClips)) {
-                delete sentenceAudioClips[key];
-            }
-        }
+    async function deleteVoiceFromDB(id) {
+      audioBlobMap.delete(id);
+      if (audioUrlCache.has(id)) {
+        URL.revokeObjectURL(audioUrlCache.get(id));
+        audioUrlCache.delete(id);
+      }
+      try {
+        const db = await openVoiceDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+      } catch (err) {
+        console.warn("DB delete warning:", err);
+      }
+    }
 
-        // ==========================================
-        // 2B. INDEXEDDB PERSISTENT AUDIO STORAGE
-        // ==========================================
-        const AUDIO_DB_NAME = 'EndoMyBestFriendAudioDB';
-        const AUDIO_DB_VERSION = 1;
-        const AUDIO_STORE_NAME = 'sentenceClips';
+    async function clearAllVoicesFromDB() {
+      audioBlobMap.clear();
+      for (const url of audioUrlCache.values()) {
+        URL.revokeObjectURL(url);
+      }
+      audioUrlCache.clear();
+      try {
+        const db = await openVoiceDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).clear();
+      } catch (err) {
+        console.warn("DB clear warning:", err);
+      }
+    }
 
-        function openAudioDatabase() {
-            return new Promise((resolve, reject) => {
-                if (!('indexedDB' in window)) {
-                    reject(new Error('IndexedDB not supported'));
-                    return;
-                }
-                const request = indexedDB.open(AUDIO_DB_NAME, AUDIO_DB_VERSION);
-                request.onupgradeneeded = (event) => {
-                    const db = event.target.result;
-                    if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
-                        db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'id' });
-                    }
-                };
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error);
-            });
-        }
-
-        async function saveClipToIndexedDB(sentenceId, blob) {
-            try {
-                const db = await openAudioDatabase();
-                return await new Promise((resolve, reject) => {
-                    const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
-                    const store = tx.objectStore(AUDIO_STORE_NAME);
-                    store.put({ id: Number(sentenceId), blob: blob, updatedAt: Date.now() });
-                    tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => reject(tx.error);
-                });
-            } catch (err) {
-                console.warn('Could not persist clip to IndexedDB:', err);
-                return false;
-            }
-        }
-
-        async function loadAllClipsFromIndexedDB() {
-            try {
-                const db = await openAudioDatabase();
-                const records = await new Promise((resolve, reject) => {
-                    const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
-                    const store = tx.objectStore(AUDIO_STORE_NAME);
-                    const req = store.getAll();
-                    req.onsuccess = () => resolve(req.result || []);
-                    req.onerror = () => reject(req.error);
-                });
-
-                let loadedCount = 0;
-                for (const rec of records) {
-                    if (rec && rec.id && rec.blob) {
-                        setCachedSentenceAudioUrl(rec.id, rec.blob);
-                        loadedCount++;
-                    }
-                }
-                updateClipBadgeCount();
-                if (loadedCount > 0) {
-                    renderCards();
-                    showToast(`💾 โหลดเสียงน้องเอ็นโดะที่บันทึกไว้ (${loadedCount}/${storySentences.length} ประโยค) พร้อมใช้งาน!`);
-                }
-            } catch (err) {
-                console.warn('Could not load saved clips from IndexedDB:', err);
-            }
-        }
-
-        async function deleteClipFromIndexedDB(sentenceId) {
-            try {
-                const db = await openAudioDatabase();
-                await new Promise((resolve, reject) => {
-                    const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
-                    const store = tx.objectStore(AUDIO_STORE_NAME);
-                    store.delete(Number(sentenceId));
-                    tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => reject(tx.error);
-                });
-            } catch (err) {
-                console.warn('Could not delete clip from IndexedDB:', err);
-            }
-        }
-
-        async function clearAllClipsFromIndexedDB() {
-            try {
-                const db = await openAudioDatabase();
-                await new Promise((resolve, reject) => {
-                    const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
-                    const store = tx.objectStore(AUDIO_STORE_NAME);
-                    store.clear();
-                    tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => reject(tx.error);
-                });
-            } catch (err) {
-                console.warn('Could not clear IndexedDB:', err);
-            }
-        }
-
-        // ==========================================
-        // 3. WEB AUDIO API (Cute Kids Sound Effects)
-        // ==========================================
-// ... existing code ...
-        // ==========================================
-        // 4B. PER-SENTENCE & BULK RECORD / UPLOAD CLIP
-        // ==========================================
-        function triggerBulkAudioUpload() {
-            playPopSound();
-            const input = document.getElementById('bulkAudioUploadInput');
-            if (input) {
-                input.value = '';
-                input.click();
-            }
-        }
-
-        function extractPrimarySentenceNumber(filename, maxSentences) {
-            const baseName = filename.replace(/\.[^/.]+$/, '').trim();
-
-            // 1. Prioritize explicit line/sentence/track prefixes (e.g., line_01_v2, sentence-3, track04)
-            const prefixMatch = baseName.match(/(?:line|sentence|sent|part|track|clip|audio|no|num)[_\-\s.#]*0*(\d+)/i);
-            if (prefixMatch) {
-                const num = parseInt(prefixMatch[1], 10);
-                if (num >= 1 && num <= maxSentences) return num;
-            }
-
-            // 2. Next, check leading numbers at the start of the filename (e.g., 01_endo_v2, 1.mp3, 05-best-friend)
-            const leadingMatch = baseName.match(/^0*(\d+)(?:[_\-\s.]|$)/);
-            if (leadingMatch) {
-                const num = parseInt(leadingMatch[1], 10);
-                if (num >= 1 && num <= maxSentences) return num;
-            }
-
-            // 3. Otherwise, take the first valid number in range 1..maxSentences (ignoring trailing version numbers like _v2)
-            const cleanedWithoutVersion = baseName.replace(/[_\-\s.]v\d+$/i, '');
-            const allNumbers = cleanedWithoutVersion.match(/\d+/g);
-            if (allNumbers && allNumbers.length > 0) {
-                for (const token of allNumbers) {
-                    const num = parseInt(token, 10);
-                    if (num >= 1 && num <= maxSentences) {
-                        return num;
-                    }
-                }
-            }
-
-            return null;
-        }
-
-        async function handleBulkAudioFilesSelected(event) {
-            const fileList = event.target.files;
-            if (!fileList || fileList.length === 0) return;
-
-            const files = Array.from(fileList).sort((a, b) =>
-                a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
-            );
-
-            const totalSentences = storySentences.length;
-            const assignedMap = new Map();
-            const unnumberedFiles = [];
-            const skippedFiles = [];
-
-            // 1. Extract primary sequence number (1..21) from each filename
-            for (const file of files) {
-                const primaryNum = extractPrimarySentenceNumber(file.name, totalSentences);
-                if (primaryNum !== null && !assignedMap.has(primaryNum)) {
-                    assignedMap.set(primaryNum, { file, method: 'matched' });
-                } else if (primaryNum !== null && assignedMap.has(primaryNum)) {
-                    // Duplicate sequence number (e.g., both line_01.mp3 and line_01_v2.mp3 selected)
-                    skippedFiles.push(file.name);
-                } else {
-                    unnumberedFiles.push(file);
-                }
-            }
-
-            // 2. Fallback: assign unnumbered files sequentially to remaining empty sentence slots 1..21
-            let nextSlot = 1;
-            let sequentialCount = 0;
-            for (const file of unnumberedFiles) {
-                while (nextSlot <= totalSentences && assignedMap.has(nextSlot)) {
-                    nextSlot++;
-                }
-                if (nextSlot <= totalSentences) {
-                    assignedMap.set(nextSlot, { file, method: 'sequential' });
-                    sequentialCount++;
-                    nextSlot++;
-                } else {
-                    skippedFiles.push(file.name);
-                }
-            }
-
-            if (assignedMap.size === 0) {
-                showToast("⚠️ ไม่สามารถจับคู่ไฟล์เสียงกับประโยคที่ 1–21 ได้ กรุณาตรวจสอบชื่อไฟล์ค่ะ");
-                return;
-            }
-
-            let savedCount = 0;
-            const sortedEntries = Array.from(assignedMap.entries()).sort((a, b) => a[0] - b[0]);
-            for (const [sentenceId, entry] of sortedEntries) {
-                setCachedSentenceAudioUrl(sentenceId, entry.file);
-                await saveClipToIndexedDB(sentenceId, entry.file);
-                savedCount++;
-            }
-
-            updateClipBadgeCount();
-            renderCards();
-            playSparkleSound();
-
-            let summaryMsg = `🎉 จับคู่และบันทึกเสียงสำเร็จ ${savedCount}/${totalSentences} ประโยค`;
-            if (sequentialCount > 0) {
-                summaryMsg += ` (เรียงตามลำดับ ${sequentialCount} ไฟล์)`;
-            }
-            if (skippedFiles.length > 0) {
-                summaryMsg += ` • ข้ามไฟล์ซ้ำ/เกิน ${skippedFiles.length} ไฟล์ (${skippedFiles.slice(0, 2).join(', ')}${skippedFiles.length > 2 ? '...' : ''})`;
-            }
-            showToast(summaryMsg);
-        }
-
-        function triggerAudioUpload(event, index) {
-            event.stopPropagation();
-            playPopSound();
-            pendingUploadSentenceIndex = index;
-            const input = document.getElementById('audioUploadInput');
-            if (input) {
-                input.value = '';
-                input.click();
-            }
-        }
-
-        async function handleAudioFileSelected(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file || pendingUploadSentenceIndex === null) return;
-
-            const item = storySentences[pendingUploadSentenceIndex];
-            if (!item) return;
-
-            setCachedSentenceAudioUrl(item.id, file);
-            await saveClipToIndexedDB(item.id, file);
-            updateClipBadgeCount();
-            renderCards();
-            playSparkleSound();
-            showToast(`💾 บันทึกคลิปเสียงประโยคที่ ${item.id} ลงเครื่องถาวรแล้ว!`);
-            pendingUploadSentenceIndex = null;
-        }
-
-        async function deleteSentenceClip(event, index) {
-            event.stopPropagation();
-            const item = storySentences[index];
-            if (!item) return;
-
-            if (currentPlayingIndex === index) {
-                stopReading();
-            }
-
-            revokeCachedSentenceAudioUrl(item.id);
-            await deleteClipFromIndexedDB(item.id);
-            updateClipBadgeCount();
-            renderCards();
-            playPopSound();
-            showToast(`🗑️ ลบไฟล์เสียงประโยคที่ ${item.id} เรียบร้อยแล้ว`);
-        }
-
-        async function toggleSentenceRecording(event, index) {
-// ... existing code ...
-                mediaRecorder.onstop = async () => {
-                    stream.getTracks().forEach(t => t.stop());
-                    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-                    setCachedSentenceAudioUrl(item.id, blob);
-                    await saveClipToIndexedDB(item.id, blob);
-                    recordingSentenceIndex = null;
-                    mediaRecorder = null;
-                    updateClipBadgeCount();
-                    renderCards();
-                    playSparkleSound();
-                    showToast(`🎤 บันทึกเสียงประโยคที่ ${item.id} ลงเครื่องแล้ว กดแตะเพื่อฟังได้เลย!`);
-                };
-
-                mediaRecorder.start();
-// ... existing code ...
-        function updateClipBadgeCount() {
-            const count = Object.keys(sentenceAudioClips).length;
-            const total = storySentences.length;
-            const badge = document.getElementById('clipCountDisplay');
-            if (badge) {
-                badge.textContent = `🎙️ เสียงน้องเอ็นโดะ: ${count}/${total} ประโยค`;
-            }
-            const clearBtn = document.getElementById('clearAllAudioBtn');
-            if (clearBtn) {
-                if (count > 0) {
-                    clearBtn.classList.remove('hidden');
-                } else {
-                    clearBtn.classList.add('hidden');
-                }
-            }
-        }
-
-        function openClearAudioModal() {
-            playPopSound();
-            const modal = document.getElementById('clearAudioModal');
-            if (modal) modal.classList.remove('hidden');
-        }
-
-        function closeClearAudioModal() {
-            playPopSound();
-            const modal = document.getElementById('clearAudioModal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        async function confirmClearAllAudio() {
-            stopReading();
-            revokeAllCachedAudioUrls();
-            await clearAllClipsFromIndexedDB();
-            updateClipBadgeCount();
-            renderCards();
-            closeClearAudioModal();
-            showToast("🗑️ ล้างไฟล์เสียงที่บันทึกไว้ทั้งหมดเรียบร้อยแล้ว");
-        }
-
-        // ==========================================
-        // 5. PLAYBACK CONTROLS (Single & Read All)
-        // ==========================================
-        function unlockSpeechSynthesis() {
-            if (speechUnlocked || !('speechSynthesis' in window)) return;
-            try {
-                const silentUtterance = new SpeechSynthesisUtterance('');
-                silentUtterance.volume = 0;
-                window.speechSynthesis.speak(silentUtterance);
-                window.speechSynthesis.cancel();
-                speechUnlocked = true;
-            } catch (e) {
-                console.warn('Speech unlock skipped:', e);
-            }
-        }
-
-        function clearSpeechSafetyTimer() {
-            if (speechSafetyTimer !== null) {
-                clearTimeout(speechSafetyTimer);
-                speechSafetyTimer = null;
-            }
-        }
-
-        // Unified cancellation helper to stop both <audio> and speechSynthesis cleanly
-        function stopAllAudio() {
-            playbackToken++;
-            clearSpeechSafetyTimer();
-
-            try {
-                sharedAudioPlayer.onended = null;
-                sharedAudioPlayer.onerror = null;
-                sharedAudioPlayer.pause();
-                sharedAudioPlayer.currentTime = 0;
-            } catch (e) {
-                console.warn('Error resetting sharedAudioPlayer:', e);
-            }
-
-            if ('speechSynthesis' in window) {
-                try {
-                    window.speechSynthesis.cancel();
-                } catch (e) {
-                    console.warn('Error canceling speechSynthesis:', e);
-                }
-            }
-        }
-
-        function stopReading() {
-            stopAllAudio();
-            isReadingAll = false;
-            currentPlayingIndex = -1;
-            updatePlayAllButtonUI(false);
-            highlightActiveCard(-1);
-        }
-
-        function playSentence(index, continueAll = false) {
-            if (index < 0 || index >= storySentences.length) {
-                stopReading();
-                return;
-            }
-
-            unlockSpeechSynthesis();
-            stopAllAudio();
-
-            const currentRunToken = playbackToken;
-            isReadingAll = continueAll;
-            currentPlayingIndex = index;
-
-            updatePlayAllButtonUI(continueAll);
-            highlightActiveCard(index);
-            markSentenceCompleted(index);
-
-            const item = storySentences[index];
-            const cachedUrl = audioUrlCache.get(Number(item.id)) || sentenceAudioClips[item.id];
-            const rate = typeof currentSpeed === 'number' && currentSpeed > 0 ? currentSpeed : 0.95;
-
-            const advanceToNextOrFinish = () => {
-                if (currentRunToken !== playbackToken) return;
-                clearSpeechSafetyTimer();
-
-                if (continueAll && isReadingAll) {
-                    if (index + 1 < storySentences.length) {
-                        setTimeout(() => {
-                            if (currentRunToken === playbackToken && isReadingAll) {
-                                playSentence(index + 1, true);
-                            }
-                        }, 280);
-                    } else {
-                        stopReading();
-                        triggerCelebration();
-                    }
-                } else {
-                    currentPlayingIndex = -1;
-                    highlightActiveCard(-1);
-                }
-            };
-
-            // Branch A: Play cached custom audio clip (<audio>)
-            if (cachedUrl) {
-                sharedAudioPlayer.src = cachedUrl;
-                sharedAudioPlayer.playbackRate = rate;
-
-                sharedAudioPlayer.onended = () => {
-                    if (currentRunToken !== playbackToken) return;
-                    advanceToNextOrFinish();
-                };
-
-                sharedAudioPlayer.onerror = () => {
-                    if (currentRunToken !== playbackToken) return;
-                    console.warn('Custom audio playback failed, falling back to TTS for sentence', item.id);
-                    speakWithTTSFallback(item.en, rate, currentRunToken, advanceToNextOrFinish);
-                };
-
-                const playPromise = sharedAudioPlayer.play();
-                if (playPromise && typeof playPromise.catch === 'function') {
-                    playPromise.catch((err) => {
-                        if (currentRunToken !== playbackToken) return;
-                        console.warn('Audio play() blocked or failed, using TTS fallback:', err);
-                        speakWithTTSFallback(item.en, rate, currentRunToken, advanceToNextOrFinish);
-                    });
-                }
-                return;
-            }
-
-            // Branch B: Play Web Speech API with iPad/Safari safety timeout
-            speakWithTTSFallback(item.en, rate, currentRunToken, advanceToNextOrFinish);
-        }
-
-        function speakWithTTSFallback(text, rate, runToken, onComplete) {
-            if (runToken !== playbackToken) return;
-
-            if (!('speechSynthesis' in window)) {
-                const fallbackDuration = Math.max(2000, (text.length * 80) / rate + 1000);
-                speechSafetyTimer = setTimeout(() => {
-                    if (runToken === playbackToken) onComplete();
-                }, fallbackDuration);
-                return;
-            }
-
-            let finished = false;
-            const finalizeOnce = () => {
-                if (finished || runToken !== playbackToken) return;
-                finished = true;
-                clearSpeechSafetyTimer();
-                onComplete();
-            };
-
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'en-US';
-            if (typeof selectedVoice !== 'undefined' && selectedVoice) {
-                utterance.voice = selectedVoice;
-            }
-            utterance.pitch = 1.32;
-            utterance.rate = rate;
-
-            utterance.onend = finalizeOnce;
-            utterance.onerror = finalizeOnce;
-
-            // Safety timeout for iPadOS / Safari when onend fails to fire
-            const estimatedMs = Math.max(2500, (text.length * 95) / rate + 1500);
-            speechSafetyTimer = setTimeout(finalizeOnce, estimatedMs);
-
-            try {
-                window.speechSynthesis.speak(utterance);
-            } catch (err) {
-                console.warn('speechSynthesis.speak error:', err);
-                finalizeOnce();
-            }
-        }
-
-        function toggleReadAll() {
-            unlockSpeechSynthesis();
-            playPopSound();
-            if (isReadingAll) {
-                stopReading();
+    async function loadAllVoicesFromDB() {
+      try {
+        const db = await openVoiceDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.openCursor();
+          req.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              audioBlobMap.set(Number(cursor.key), cursor.value);
+              cursor.continue();
             } else {
-                // Cleanly reset any active single-sentence playback/timers and start strictly from sentence 1 (index 0)
-                stopReading();
-                playSentence(0, true);
+              resolve();
             }
-        }
-
-        // ==========================================
-        // 6. UI RENDERING & INTERACTION HELPERS
-        // ==========================================
-        // 5. PLAYBACK CONTROLS (Single & Read All)
-        // ==========================================
-// ... existing code ...
-        window.addEventListener('DOMContentLoaded', () => {
-            renderCards();
-            updateClipBadgeCount();
-            loadAllClipsFromIndexedDB();
-            document.addEventListener('pointerdown', unlockSpeechSynthesis, { once: true });
-            if ('speechSynthesis' in window) {
-                initVoices();
-                window.speechSynthesis.onvoiceschanged = initVoices;
-            }
+          };
+          req.onerror = () => resolve();
         });
-    </script>
+      } catch (err) {
+        console.warn("DB load warning:", err);
+      }
+    }
+
+    function getAudioUrlForSentence(id) {
+      if (!audioBlobMap.has(id)) return null;
+      if (!audioUrlCache.has(id)) {
+        audioUrlCache.set(id, URL.createObjectURL(audioBlobMap.get(id)));
+      }
+      return audioUrlCache.get(id);
+    }
+
+    // Web Audio Sound Effects
+    let audioCtx = null;
+    function playTone(type) {
+      if (!soundFxEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === "pop") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === "star") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "win") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.11);
+            g.gain.setValueAtTime(0.15, now + idx * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
+            o.start(now + idx * 0.11);
+            o.stop(now + idx * 0.11 + 0.35);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // Toast notification
+    function showToast(msg) {
+      const toast = document.getElementById("statusToast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 4500);
+    }
+
+    // Kid Girl Voice Selection (TTS Fallback)
+    let selectedGirlVoice = null;
+    function pickKidGirlVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+      const enVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+      const preferredNames = [
+        "Samantha", "Victoria", "Karen", "Tessa", "Moira",
+        "Google US English", "Microsoft Zira", "Microsoft Jenny", "Aria", "Siri"
+      ];
+      for (const name of preferredNames) {
+        const found = enVoices.find((v) => v.name.includes(name));
+        if (found) {
+          selectedGirlVoice = found;
+          return;
+        }
+      }
+      selectedGirlVoice = enVoices[0] || voices[0];
+    }
+
+    if ("speechSynthesis" in window) {
+      pickKidGirlVoice();
+      window.speechSynthesis.onvoiceschanged = pickKidGirlVoice;
+    }
+
+    // Stop all playback cleanly
+    function stopAllPlayback() {
+      playbackToken++;
+      isReadingAll = false;
+      currentPlayingId = null;
+      if (speechSafetyTimer) {
+        clearTimeout(speechSafetyTimer);
+        speechSafetyTimer = null;
+      }
+      try {
+        sharedAudio.pause();
+        sharedAudio.currentTime = 0;
+        sharedAudio.onended = null;
+        sharedAudio.onerror = null;
+      } catch (e) {}
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      updateReadAllButton();
+      highlightActiveCard(null);
+    }
+
+    function updateReadAllButton() {
+      const btn = document.getElementById("btnReadAll");
+      if (isReadingAll) {
+        btn.innerHTML = "⏸️ กำลังอ่านทั้งหมด...";
+      } else {
+        btn.innerHTML = "▶️ อ่านทั้งหมด";
+      }
+    }
+
+    function highlightActiveCard(id) {
+      document.querySelectorAll(".sentence-card").forEach((card) => {
+        const cardId = Number(card.dataset.id);
+        card.classList.toggle("active", cardId === id);
+        if (cardId === id) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    }
+
+    function markSentenceCompleted(id) {
+      const wasNew = !completedSet.has(id);
+      completedSet.add(id);
+      const card = document.querySelector(`.sentence-card[data-id="${id}"]`);
+      if (card) card.classList.add("completed");
+      updateCounters();
+      if (wasNew) {
+        if (completedSet.size === STORY_DATA.length) {
+          playTone("win");
+          launchConfetti();
+          showToast("🎉 เย้! อ่านครบทั้ง 21 ประโยคแล้ว เก่งมากๆ เลย!");
+        } else {
+          playTone("star");
+        }
+      }
+    }
+
+    // Play a single sentence (Custom Voice first, TTS Girl fallback)
+    function playSentence(id, onFinishCallback = null) {
+      const item = STORY_DATA.find((s) => s.id === id);
+      if (!item) return;
+
+      const myToken = ++playbackToken;
+      if (speechSafetyTimer) {
+        clearTimeout(speechSafetyTimer);
+        speechSafetyTimer = null;
+      }
+      try {
+        sharedAudio.pause();
+        sharedAudio.currentTime = 0;
+      } catch (e) {}
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+
+      currentPlayingId = id;
+      highlightActiveCard(id);
+
+      const handleComplete = () => {
+        if (myToken !== playbackToken) return;
+        markSentenceCompleted(id);
+        if (onFinishCallback) {
+          onFinishCallback();
+        } else {
+          currentPlayingId = null;
+          highlightActiveCard(null);
+        }
+      };
+
+      const customUrl = getAudioUrlForSentence(id);
+      if (customUrl) {
+        sharedAudio.src = customUrl;
+        sharedAudio.playbackRate = playbackRate;
+        sharedAudio.onended = handleComplete;
+        sharedAudio.onerror = () => {
+          // Fallback to TTS if audio fails
+          speakWithKidsTTS(item.en, myToken, handleComplete);
+        };
+        sharedAudio.play().catch(() => {
+          speakWithKidsTTS(item.en, myToken, handleComplete);
+        });
+      } else {
+        speakWithKidsTTS(item.en, myToken, handleComplete);
+      }
+    }
+
+    function speakWithKidsTTS(text, myToken, onDone) {
+      if (!("speechSynthesis" in window)) {
+        setTimeout(onDone, 1000);
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      if (selectedGirlVoice) utter.voice = selectedGirlVoice;
+      utter.lang = "en-US";
+      utter.pitch = 1.38; // High cute kid girl pitch
+      utter.rate = playbackRate;
+
+      const estimatedMs = Math.max(1800, (text.length * 75) / playbackRate + 900);
+      speechSafetyTimer = setTimeout(() => {
+        if (myToken === playbackToken) {
+          window.speechSynthesis.cancel();
+          onDone();
+        }
+      }, estimatedMs);
+
+      utter.onend = () => {
+        clearTimeout(speechSafetyTimer);
+        onDone();
+      };
+      utter.onerror = () => {
+        clearTimeout(speechSafetyTimer);
+        onDone();
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Read All from Sentence 1
+    function startReadAll() {
+      stopAllPlayback();
+      isReadingAll = true;
+      updateReadAllButton();
+
+      let index = 0;
+      function readNext() {
+        if (!isReadingAll) return;
+        if (index >= STORY_DATA.length) {
+          isReadingAll = false;
+          currentPlayingId = null;
+          updateReadAllButton();
+          highlightActiveCard(null);
+          return;
+        }
+        const sentence = STORY_DATA[index];
+        index++;
+        playSentence(sentence.id, () => {
+          if (!isReadingAll) return;
+          setTimeout(readNext, 320);
+        });
+      }
+      readNext();
+    }
+
+    // Smart filename number extraction for Bulk Upload (e.g., line_01_v2.mp3 -> 1)
+    function extractPrimarySentenceNumber(filename) {
+      const base = filename.replace(/\.[^/.]+$/, "");
+      const lineMatch = base.match(/(?:line|sentence|track|clip|part|no)[_\-\s]*0*(\d{1,2})/i);
+      if (lineMatch) {
+        const num = parseInt(lineMatch[1], 10);
+        if (num >= 1 && num <= STORY_DATA.length) return num;
+      }
+      const startMatch = base.match(/^0*(\d{1,2})(?:[_\-\s.]|$)/);
+      if (startMatch) {
+        const num = parseInt(startMatch[1], 10);
+        if (num >= 1 && num <= STORY_DATA.length) return num;
+      }
+      const anyMatch = base.match(/0*(\d{1,2})/);
+      if (anyMatch) {
+        const num = parseInt(anyMatch[1], 10);
+        if (num >= 1 && num <= STORY_DATA.length) return num;
+      }
+      return null;
+    }
+
+    // Handle Bulk Audio Upload
+    async function handleBulkUpload(files) {
+      if (!files || !files.length) return;
+      stopAllPlayback();
+
+      const fileArr = Array.from(files).sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { numeric: true })
+      );
+
+      let matchedCount = 0;
+      const unmatchedFiles = [];
+
+      for (const file of fileArr) {
+        const num = extractPrimarySentenceNumber(file.name);
+        if (num && num >= 1 && num <= STORY_DATA.length) {
+          await saveVoiceToDB(num, file);
+          matchedCount++;
+        } else {
+          unmatchedFiles.push(file);
+        }
+      }
+
+      // Assign any unmatched files sequentially to remaining empty slots
+      if (unmatchedFiles.length > 0) {
+        let nextSlot = 1;
+        for (const file of unmatchedFiles) {
+          while (nextSlot <= STORY_DATA.length && audioBlobMap.has(nextSlot)) {
+            nextSlot++;
+          }
+          if (nextSlot <= STORY_DATA.length) {
+            await saveVoiceToDB(nextSlot, file);
+            matchedCount++;
+            nextSlot++;
+          }
+        }
+      }
+
+      renderSentences();
+      updateCounters();
+      playTone("win");
+      showToast(`✅ อัปโหลดและบันทึกเสียงน้องเอ็นโดะสำเร็จ ${matchedCount} ประโยค!`);
+    }
+
+    // Handle Single Sentence Upload
+    async function handleSingleUpload(file) {
+      if (!file || !pendingSingleUploadId) return;
+      const targetId = pendingSingleUploadId;
+      pendingSingleUploadId = null;
+      await saveVoiceToDB(targetId, file);
+      renderSentences();
+      updateCounters();
+      playTone("star");
+      showToast(`✅ บันทึกเสียงสำหรับประโยคที่ ${targetId} เรียบร้อยแล้ว!`);
+    }
+
+    // Microphone Recording per Sentence
+    async function toggleRecording(id) {
+      if (recordingSentenceId === id && mediaRecorder) {
+        mediaRecorder.stop();
+        return;
+      }
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      stopAllPlayback();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("⚠️ อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการอัดเสียงผ่านไมโครโฟน");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordingChunks = [];
+        recordingSentenceId = id;
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordingChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(recordingChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const finishedId = recordingSentenceId;
+          recordingSentenceId = null;
+          mediaRecorder = null;
+          if (finishedId) {
+            await saveVoiceToDB(finishedId, blob);
+            renderSentences();
+            updateCounters();
+            playTone("star");
+            showToast(`🎤 บันทึกเสียงอัดใหม่สำหรับประโยคที่ ${finishedId} สำเร็จ!`);
+          }
+        };
+
+        mediaRecorder.start();
+        renderSentences();
+        showToast(`🔴 กำลังอัดเสียงประโยคที่ ${id}... กดปุ่มเดิมอีกครั้งเมื่อพูดจบ`);
+      } catch (err) {
+        recordingSentenceId = null;
+        showToast("⚠️ กรุณาอนุญาตการใช้ไมโครโฟน หรือเปิดเว็บผ่าน HTTPS");
+      }
+    }
+
+    function updateCounters() {
+      document.getElementById("starCounter").textContent =
+        `⭐ ดาวสะสม: ${completedSet.size} / ${STORY_DATA.length}`;
+      document.getElementById("voiceCounter").textContent =
+        `🎙️ เสียงน้องเอ็นโดะ: ${audioBlobMap.size} / ${STORY_DATA.length}`;
+    }
+
+    function renderSentences() {
+      const container = document.getElementById("sentenceList");
+      container.innerHTML = "";
+
+      STORY_DATA.forEach((item) => {
+        const hasCustomVoice = audioBlobMap.has(item.id);
+        const isTranslated = allThaiShown || translatedSet.has(item.id);
+        const isCompleted = completedSet.has(item.id);
+        const isRecording = recordingSentenceId === item.id;
+
+        const card = document.createElement("div");
+        card.className = "sentence-card" + (isCompleted ? " completed" : "") + (currentPlayingId === item.id ? " active" : "");
+        card.dataset.id = item.id;
+
+        card.innerHTML = `
+          <div class="card-top" data-action="play">
+            <div class="num-badge">${item.id}</div>
+            <div class="en-text-wrap">
+              <p class="en-text">${item.en}</p>
+              <span class="voice-tag ${hasCustomVoice ? "" : "tts"}">
+                ${hasCustomVoice ? "👧 เสียงน้องเอ็นโดะ (บันทึกแล้ว)" : "🔊 เสียงเด็กผู้หญิง"}
+              </span>
+            </div>
+          </div>
+
+          <div class="th-box ${isTranslated ? "show" : ""}" id="th-${item.id}">
+            🇹🇭 ${item.th}
+          </div>
+
+          <div class="card-actions">
+            <div class="action-left">
+              <button type="button" class="icon-btn play" data-action="play">🔊 ฟังเสียง</button>
+              <button type="button" class="icon-btn translate" data-action="translate">
+                🇹🇭 ${isTranslated ? "ซ่อนแปล" : "แปลไทย"}
+              </button>
+            </div>
+            <div class="action-right">
+              <button type="button" class="icon-btn upload" data-action="upload" title="อัปโหลดไฟล์เสียงประโยคนี้">
+                📁 ใส่ไฟล์เสียง
+              </button>
+              <button type="button" class="icon-btn ${isRecording ? "recording" : "record"}" data-action="record" title="อัดเสียงประโยคนี้">
+                ${isRecording ? "⏹️ หยุดอัด" : "🎤 อัดเสียง"}
+              </button>
+              ${hasCustomVoice ? `<button type="button" class="icon-btn" data-action="deleteVoice" title="ลบเสียงประโยคนี้">❌</button>` : ""}
+            </div>
+          </div>
+        `;
+
+        card.addEventListener("click", async (e) => {
+          const actionEl = e.target.closest("[data-action]");
+          if (!actionEl) return;
+          const action = actionEl.dataset.action;
+
+          if (action === "play") {
+            isReadingAll = false;
+            updateReadAllButton();
+            playSentence(item.id);
+          } else if (action === "translate") {
+            playTone("pop");
+            if (translatedSet.has(item.id)) {
+              translatedSet.delete(item.id);
+            } else {
+              translatedSet.add(item.id);
+            }
+            renderSentences();
+          } else if (action === "upload") {
+            pendingSingleUploadId = item.id;
+            const input = document.getElementById("singleAudioInput");
+            input.value = "";
+            input.click();
+          } else if (action === "record") {
+            toggleRecording(item.id);
+          } else if (action === "deleteVoice") {
+            await deleteVoiceFromDB(item.id);
+            renderSentences();
+            updateCounters();
+            showToast(`🗑️ ลบเสียงประโยคที่ ${item.id} แล้ว`);
+          }
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    // Simple Confetti Celebration
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#F97316", "#10B981", "#0EA5E9", "#EC4899", "#FACC15", "#8B5CF6"];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.5 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: -0.1 + Math.random() * 0.2
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 150) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    // Event Bindings
+    document.getElementById("btnBulkUpload").addEventListener("click", () => {
+      const input = document.getElementById("bulkAudioInput");
+      input.value = "";
+      input.click();
+    });
+
+    document.getElementById("bulkAudioInput").addEventListener("change", (e) => {
+      handleBulkUpload(e.target.files);
+    });
+
+    document.getElementById("singleAudioInput").addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleSingleUpload(e.target.files[0]);
+      }
+    });
+
+    document.getElementById("btnClearVoices").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.add("open");
+    });
+
+    document.getElementById("btnCancelClear").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.remove("open");
+    });
+
+    document.getElementById("btnConfirmClear").addEventListener("click", async () => {
+      document.getElementById("confirmModal").classList.remove("open");
+      stopAllPlayback();
+      await clearAllVoicesFromDB();
+      renderSentences();
+      updateCounters();
+      showToast("🗑️ ล้างไฟล์เสียงทั้งหมดเรียบร้อยแล้ว");
+    });
+
+    document.getElementById("speedGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".speed-btn");
+      if (!btn) return;
+      playTone("pop");
+      playbackRate = parseFloat(btn.dataset.rate);
+      document.querySelectorAll(".speed-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+
+    document.getElementById("btnToggleAllThai").addEventListener("click", () => {
+      playTone("pop");
+      allThaiShown = !allThaiShown;
+      if (!allThaiShown) translatedSet.clear();
+      document.getElementById("btnToggleAllThai").textContent = allThaiShown ? "🇹🇭 ซ่อนคำแปลทั้งหมด" : "🇹🇭 แปลทั้งหมด";
+      renderSentences();
+    });
+
+    document.getElementById("btnResetStars").addEventListener("click", () => {
+      playTone("pop");
+      completedSet.clear();
+      renderSentences();
+      updateCounters();
+      showToast("🔄 เริ่มนับดาวสะสมใหม่แล้ว!");
+    });
+
+    document.getElementById("btnSoundFx").addEventListener("click", () => {
+      soundFxEnabled = !soundFxEnabled;
+      document.getElementById("btnSoundFx").textContent = soundFxEnabled ? "🔊 เอฟเฟกต์: เปิด" : "🔇 เอฟเฟกต์: ปิด";
+      if (soundFxEnabled) playTone("pop");
+    });
+
+    document.getElementById("btnReadAll").addEventListener("click", () => {
+      if (isReadingAll) {
+        stopAllPlayback();
+      } else {
+        startReadAll();
+      }
+    });
+
+    document.getElementById("btnStopAll").addEventListener("click", () => {
+      stopAllPlayback();
+    });
+
+    // Initialize App
+    (async function init() {
+      await loadAllVoicesFromDB();
+      renderSentences();
+      updateCounters();
+    })();
+  </script>
 </body>
 </html>
-```
