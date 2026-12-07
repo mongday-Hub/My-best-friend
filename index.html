@@ -219,6 +219,38 @@
             }
         }
 
+        function extractPrimarySentenceNumber(filename, maxSentences) {
+            const baseName = filename.replace(/\.[^/.]+$/, '').trim();
+
+            // 1. Prioritize explicit line/sentence/track prefixes (e.g., line_01_v2, sentence-3, track04)
+            const prefixMatch = baseName.match(/(?:line|sentence|sent|part|track|clip|audio|no|num)[_\-\s.#]*0*(\d+)/i);
+            if (prefixMatch) {
+                const num = parseInt(prefixMatch[1], 10);
+                if (num >= 1 && num <= maxSentences) return num;
+            }
+
+            // 2. Next, check leading numbers at the start of the filename (e.g., 01_endo_v2, 1.mp3, 05-best-friend)
+            const leadingMatch = baseName.match(/^0*(\d+)(?:[_\-\s.]|$)/);
+            if (leadingMatch) {
+                const num = parseInt(leadingMatch[1], 10);
+                if (num >= 1 && num <= maxSentences) return num;
+            }
+
+            // 3. Otherwise, take the first valid number in range 1..maxSentences (ignoring trailing version numbers like _v2)
+            const cleanedWithoutVersion = baseName.replace(/[_\-\s.]v\d+$/i, '');
+            const allNumbers = cleanedWithoutVersion.match(/\d+/g);
+            if (allNumbers && allNumbers.length > 0) {
+                for (const token of allNumbers) {
+                    const num = parseInt(token, 10);
+                    if (num >= 1 && num <= maxSentences) {
+                        return num;
+                    }
+                }
+            }
+
+            return null;
+        }
+
         async function handleBulkAudioFilesSelected(event) {
             const fileList = event.target.files;
             if (!fileList || fileList.length === 0) return;
@@ -230,49 +262,62 @@
             const totalSentences = storySentences.length;
             const assignedMap = new Map();
             const unnumberedFiles = [];
+            const skippedFiles = [];
 
-            // 1. Match files containing numbers (e.g., line_01.mp3, 1.mp3, sentence-21.wav)
+            // 1. Extract primary sequence number (1..21) from each filename
             for (const file of files) {
-                const baseName = file.name.replace(/\.[^/.]+$/, '');
-                const matches = baseName.match(/\d+/g);
-                if (matches && matches.length > 0) {
-                    const num = parseInt(matches[matches.length - 1], 10);
-                    if (num >= 1 && num <= totalSentences && !assignedMap.has(num)) {
-                        assignedMap.set(num, file);
-                        continue;
-                    }
+                const primaryNum = extractPrimarySentenceNumber(file.name, totalSentences);
+                if (primaryNum !== null && !assignedMap.has(primaryNum)) {
+                    assignedMap.set(primaryNum, { file, method: 'matched' });
+                } else if (primaryNum !== null && assignedMap.has(primaryNum)) {
+                    // Duplicate sequence number (e.g., both line_01.mp3 and line_01_v2.mp3 selected)
+                    skippedFiles.push(file.name);
+                } else {
+                    unnumberedFiles.push(file);
                 }
-                unnumberedFiles.push(file);
             }
 
-            // 2. Fallback: assign remaining files sequentially to unassigned sentence slots 1..21
+            // 2. Fallback: assign unnumbered files sequentially to remaining empty sentence slots 1..21
             let nextSlot = 1;
+            let sequentialCount = 0;
             for (const file of unnumberedFiles) {
                 while (nextSlot <= totalSentences && assignedMap.has(nextSlot)) {
                     nextSlot++;
                 }
                 if (nextSlot <= totalSentences) {
-                    assignedMap.set(nextSlot, file);
+                    assignedMap.set(nextSlot, { file, method: 'sequential' });
+                    sequentialCount++;
                     nextSlot++;
+                } else {
+                    skippedFiles.push(file.name);
                 }
             }
 
             if (assignedMap.size === 0) {
-                showToast("⚠️ ไม่พบไฟล์เสียงที่จับคู่กับประโยคที่ 1–21 ได้ค่ะ");
+                showToast("⚠️ ไม่สามารถจับคู่ไฟล์เสียงกับประโยคที่ 1–21 ได้ กรุณาตรวจสอบชื่อไฟล์ค่ะ");
                 return;
             }
 
             let savedCount = 0;
-            for (const [sentenceId, file] of assignedMap.entries()) {
-                setCachedSentenceAudioUrl(sentenceId, file);
-                await saveClipToIndexedDB(sentenceId, file);
+            const sortedEntries = Array.from(assignedMap.entries()).sort((a, b) => a[0] - b[0]);
+            for (const [sentenceId, entry] of sortedEntries) {
+                setCachedSentenceAudioUrl(sentenceId, entry.file);
+                await saveClipToIndexedDB(sentenceId, entry.file);
                 savedCount++;
             }
 
             updateClipBadgeCount();
             renderCards();
             playSparkleSound();
-            showToast(`🎉 นำเข้าและบันทึกเสียงน้องเอ็นโดะสำเร็จ ${savedCount}/${totalSentences} ประโยค!`);
+
+            let summaryMsg = `🎉 จับคู่และบันทึกเสียงสำเร็จ ${savedCount}/${totalSentences} ประโยค`;
+            if (sequentialCount > 0) {
+                summaryMsg += ` (เรียงตามลำดับ ${sequentialCount} ไฟล์)`;
+            }
+            if (skippedFiles.length > 0) {
+                summaryMsg += ` • ข้ามไฟล์ซ้ำ/เกิน ${skippedFiles.length} ไฟล์ (${skippedFiles.slice(0, 2).join(', ')}${skippedFiles.length > 2 ? '...' : ''})`;
+            }
+            showToast(summaryMsg);
         }
 
         function triggerAudioUpload(event, index) {
@@ -550,8 +595,9 @@
             if (isReadingAll) {
                 stopReading();
             } else {
-                const startIndex = currentPlayingIndex >= 0 ? currentPlayingIndex : 0;
-                playSentence(startIndex, true);
+                // Cleanly reset any active single-sentence playback/timers and start strictly from sentence 1 (index 0)
+                stopReading();
+                playSentence(0, true);
             }
         }
 
