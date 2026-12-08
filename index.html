@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <meta name="theme-color" content="#F97316" />
+  <meta name="theme-color" id="metaThemeColor" content="#FFF7ED" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="My Best Friend" />
   <style>
@@ -730,6 +730,81 @@
       background: #0F172A !important;
       color: #CBD5E1 !important;
     }
+
+    /* Safe-area & edge theme cohesion */
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-dock {
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Dark Mode Top Hero Banner & Contrast Polish */
+    body.theme-dark .hero-card {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 52%, #1E293B 100%);
+      border-color: #475569;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    body.theme-dark .hero-title {
+      color: #F8FAFC;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    body.theme-dark .hero-subtitle {
+      color: #E2E8F0;
+    }
+
+    body.theme-dark .badge-pill {
+      background: rgba(15, 23, 42, 0.85);
+      color: #FDE68A;
+      border: 1px solid rgba(253, 230, 138, 0.25);
+    }
+
+    body.theme-dark .stats-bar {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+    }
+
+    body.theme-dark .stat-chip {
+      background: #292524;
+      color: #FDE047;
+      border-color: #78350F;
+    }
+
+    body.theme-dark .stat-chip.voice {
+      background: #064E3B;
+      color: #6EE7B7;
+      border-color: #047857;
+    }
+
+    body.theme-dark .num-badge {
+      background: #0C4A6E;
+      color: #7DD3FC;
+    }
+
+    body.theme-dark .sentence-card.active .num-badge {
+      background: #F59E0B;
+      color: #0F172A;
+    }
+
+    body.theme-dark .sentence-card.completed .num-badge {
+      background: #059669;
+      color: #ECFDF5;
+    }
+
+    body.theme-dark .voice-tag {
+      background: #064E3B;
+      color: #6EE7B7;
+    }
+
+    body.theme-dark .voice-tag.tts {
+      background: #0F172A;
+      color: #94A3B8;
+    }
+
   </style>
 </head>
 <body>
@@ -747,14 +822,14 @@
 
       <div class="stats-bar">
         <div class="stat-chip" id="starCounter">⭐ ดาวสะสม: 0 / 21</div>
-        <div class="stat-chip voice" id="voiceCounter">🎙️ เสียงน้องเอ็นดู : 0 / 21</div>
+        <div class="stat-chip voice" id="voiceCounter">🎙️ เสียงน้องเอ็นโดะ: 0 / 21</div>
       </div>
     </div>
 
     <!-- Top Tab Switcher: Reader vs Settings -->
     <div class="top-nav-bar">
       <button type="button" class="nav-tab-btn active" id="tabReader" data-tab="reader">
-        📖 หน้าอ่านประโยค
+        📖 หน้าอ่านนิทาน
       </button>
       <button type="button" class="nav-tab-btn" id="tabSettings" data-tab="settings">
         ⚙️ ตั้งค่า (Settings)
@@ -778,10 +853,10 @@
       </div>
 
       <div class="settings-card">
-        <h2 class="settings-title">🎙️ จัดการเสียงน้องเอ็นดู & การอ่าน</h2>
+        <h2 class="settings-title">🎙️ จัดการเสียงน้องเอ็นโดะ & การอ่าน</h2>
         <div class="upload-box">
           <div class="upload-info">
-            📂 <strong>ใส่เสียงน้องเอ็นดู (บันทึกลงเครื่องถาวร)</strong><br />
+            📂 <strong>ใส่เสียงน้องเอ็นโดะ (บันทึกลงเครื่องถาวร)</strong><br />
             เลือกไฟล์ <code>line_01.mp3</code> – <code>line_21.mp3</code> พร้อมกันรวดเดียวได้เลย
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -822,7 +897,7 @@
       <div id="installBanner" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(90deg,#EEF2FF,#FDF2F8); border:2px solid #C7D2FE; border-radius:20px; padding:14px 16px; box-shadow:0 4px 12px rgba(15,23,42,0.05);">
         <div style="font-size:13px; font-weight:800; color:#312E81; line-height:1.45;">
           📲 <strong>ติดตั้งเป็นแอปบนหน้าจอหลัก (PWA)</strong><br/>
-          ใช้งานเต็มจอแบบไม่มีแถบเบราว์เซอร์ และเก็บเสียงน้องเอ็นดูไว้ในเครื่อง
+          ใช้งานเต็มจอแบบไม่มีแถบเบราว์เซอร์ และเก็บเสียงน้องเอ็นโดะไว้ในเครื่อง
         </div>
         <button type="button" class="btn btn-purple btn-sm" id="btnInstallApp">⬇️ ติดตั้งแอป</button>
         <div id="installGuideText" style="display:none; width:100%; font-size:12px; font-weight:700; color:#475569; background:#FFFFFF; padding:8px 12px; border-radius:12px;">
@@ -847,7 +922,7 @@
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal-card">
       <h3 class="modal-title">🗑️ ล้างไฟล์เสียงที่บันทึกไว้ทั้งหมด?</h3>
-      <p class="modal-desc">ไฟล์เสียงของน้องเอ็นดูที่บันทึกไว้ในเครื่องจะถูกลบออกทั้งหมด และแอปจะกลับไปใช้เสียงเด็กผู้หญิงสำรอง</p>
+      <p class="modal-desc">ไฟล์เสียงของน้องเอ็นโดะที่บันทึกไว้ในเครื่องจะถูกลบออกทั้งหมด และแอปจะกลับไปใช้เสียงเด็กผู้หญิงสำรอง</p>
       <div class="modal-actions">
         <button type="button" class="btn btn-soft" id="btnCancelClear">ยกเลิก</button>
         <button type="button" class="btn btn-danger-soft" id="btnConfirmClear">ยืนยันการลบ</button>
@@ -861,11 +936,11 @@
   <script>
     const STORY_DATA = [
       { id: 1, en: "Good morning, everyone!", th: "สวัสดีตอนเช้าค่ะทุกคน!" },
-      { id: 2, en: "My name is Anyada Boonwern. You can call me Endo. I am 5 years of age.", th: "หนูชื่อ อัญญาดา บุญเวิน เรียกหนูว่า เอ็นดู ก็ได้ค่ะ หนูอายุ 5 ขวบแล้วค่ะ" },
+      { id: 2, en: "My name is Anyada Boonwern. You can call me Endo. I am 5 years of age.", th: "หนูชื่อ อัญญาดา บุญเวิ่น เรียกหนูว่า เอ็นโดะ ก็ได้ค่ะ หนูอายุ 5 ขวบแล้วค่ะ" },
       { id: 3, en: "And I am a student from Montri Suksa School in kindergarten 3.", th: "และหนูเป็นนักเรียนจากโรงเรียนมนตรีศึกษา ชั้นอนุบาล 3 ค่ะ" },
       { id: 4, en: "My Best Friend", th: "เพื่อนรักของหนู" },
       { id: 5, en: "Today, I want to tell you about my best friend.", th: "วันนี้หนูอยากจะเล่าเรื่องเพื่อนรักของหนูให้ทุกคนฟังค่ะ" },
-      { id: 6, en: "My best friend is Anfew.", th: "เพื่อนรักของหนูชื่อ แอนฟิว ค่ะ" },
+      { id: 6, en: "My best friend is Anfew.", th: "เพื่อนรักของหนูชื่อ อันฟิว ค่ะ" },
       { id: 7, en: "He is kind, and fun.", th: "เขาเป็นคนใจดี และสนุกสนานมากค่ะ" },
       { id: 8, en: "When I am sad, my best friend stays by my side.", th: "เวลาที่หนูเศร้า เพื่อนรักของหนูจะคอยอยู่เคียงข้างหนูเสมอ" },
       { id: 9, en: "My best friend is special to me because we care and share.", th: "เพื่อนรักของหนูเป็นคนพิเศษสำหรับหนู เพราะเราดูแลและแบ่งปันกันค่ะ" },
@@ -916,6 +991,10 @@
       themeMode = mode;
       const isDark = mode === "dark" || (mode === "system" && systemDarkQuery && systemDarkQuery.matches);
       document.body.classList.toggle("theme-dark", Boolean(isDark));
+      const metaTheme = document.getElementById("metaThemeColor");
+      if (metaTheme) {
+        metaTheme.setAttribute("content", isDark ? "#0F172A" : "#FFF7ED");
+      }
       document.querySelectorAll("#themeGroup .theme-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.theme === mode);
       });
