@@ -1,18 +1,31 @@
 {
-  "name": "Chinese Talk",
-  "short_name": "Chinese Talk",
-  "description": "เรียนประโยคภาษาจีนที่ใช้บ่อยเวลาเดินทาง",
-  "start_url": "./",
+  "id": "./index.html",
+  "name": "My Best Friend - Endo Reader",
+  "short_name": "My Best Friend",
+  "description": "แอปอ่านออกเสียงและแปลภาษาไทยเรื่อง My Best Friend สำหรับเด็กเล็ก พร้อมระบบบันทึกเสียงลงเครื่องถาวร",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fff7df",
-  "theme_color": "#ffd45c",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF7ED",
+  "theme_color": "#F97316",
+  "lang": "th",
+  "categories": [
+    "education",
+    "kids"
+  ],
   "icons": [
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
