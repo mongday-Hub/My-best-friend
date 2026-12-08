@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>My Best Friend - Kids Interactive Reader</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <meta name="theme-color" content="#F97316" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="My Best Friend" />
   <style>
+
     :root {
       --bg-grad-1: #FFF7ED;
       --bg-grad-2: #FEF3C7;
@@ -542,6 +544,192 @@
       .en-text { font-size: 18px; }
       .dock-btn { font-size: 15px; padding: 12px 14px; }
     }
+  
+
+    /* Top Navigation Bar for Reader / Settings */
+    .top-nav-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .nav-tab-btn {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 2px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tab-btn.active {
+      background: linear-gradient(180deg, #FB923C 0%, #F97316 100%);
+      color: #FFFFFF;
+      border-color: #EA580C;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .settings-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      border: 2px solid var(--border-soft);
+      margin-bottom: 16px;
+    }
+
+    .settings-title {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .theme-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .theme-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2px solid var(--border-soft);
+      background: #F8FAFC;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .theme-btn.active {
+      background: #0EA5E9;
+      color: #FFFFFF;
+      border-color: #0284C7;
+    }
+
+    .voice-lock-note {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #047857;
+      background: #ECFDF5;
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    /* Night / Dark Theme Overrides */
+    body.theme-dark {
+      --bg-grad-1: #0F172A;
+      --bg-grad-2: #1E293B;
+      --bg-grad-3: #111827;
+      --card-bg: #1E293B;
+      --text-main: #F8FAFC;
+      --text-muted: #CBD5E1;
+      --border-soft: #334155;
+      --highlight-bg: #422006;
+      --highlight-border: #F59E0B;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #111827 100%);
+      color: #F8FAFC;
+    }
+
+    body.theme-dark .control-panel,
+    body.theme-dark .nav-tab-btn:not(.active),
+    body.theme-dark .modal-card {
+      background: #1E293B;
+      color: #F8FAFC;
+      border-color: #334155;
+    }
+
+    body.theme-dark .sentence-card {
+      background: #1E293B;
+      border-color: #334155;
+    }
+
+    body.theme-dark .sentence-card.active {
+      background: #422006;
+      border-color: #F59E0B;
+    }
+
+    body.theme-dark .en-text,
+    body.theme-dark .hero-title,
+    body.theme-dark .modal-title {
+      color: #F8FAFC;
+    }
+
+    body.theme-dark .hero-subtitle,
+    body.theme-dark .modal-desc,
+    body.theme-dark .theme-btn:not(.active),
+    body.theme-dark .speed-btn:not(.active) {
+      color: #CBD5E1;
+    }
+
+    body.theme-dark .speed-group,
+    body.theme-dark .theme-btn:not(.active),
+    body.theme-dark .btn-soft {
+      background: #0F172A;
+      border-color: #334155;
+      color: #F8FAFC;
+    }
+
+    body.theme-dark .speed-btn.active {
+      background: #0284C7;
+      color: #FFFFFF;
+    }
+
+    body.theme-dark .upload-box {
+      background: #062E22;
+      border-color: #10B981;
+    }
+
+    body.theme-dark .upload-info,
+    body.theme-dark .voice-lock-note {
+      background: #064E3B;
+      color: #A7F3D0;
+    }
+
+    body.theme-dark .th-box {
+      background: #2A160B;
+      color: #FDBA74;
+    }
+
+    body.theme-dark .icon-btn {
+      background: #0F172A;
+      border-color: #334155;
+      color: #E2E8F0;
+    }
+
+    body.theme-dark .bottom-dock {
+      background: rgba(15, 23, 42, 0.95);
+      border-top-color: #334155;
+    }
+
+    body.theme-dark #installBanner {
+      background: linear-gradient(90deg, #1E1B4B, #31102F) !important;
+      border-color: #4338CA !important;
+    }
+
+    body.theme-dark #installBanner div {
+      color: #E0E7FF !important;
+    }
+
+    body.theme-dark #installGuideText {
+      background: #0F172A !important;
+      color: #CBD5E1 !important;
+    }
   </style>
 </head>
 <body>
@@ -560,49 +748,89 @@
       <div class="stats-bar">
         <div class="stat-chip" id="starCounter">⭐ ดาวสะสม: 0 / 21</div>
         <div class="stat-chip voice" id="voiceCounter">🎙️ เสียงน้องเอ็นโดะ: 0 / 21</div>
-        <button type="button" class="btn btn-soft btn-sm" id="btnSoundFx">🔊 เอฟเฟกต์: เปิด</button>
       </div>
     </div>
 
-    <!-- Main Controls & Bulk Audio Upload -->
-    <div class="control-panel">
-      <div class="upload-box">
-        <div class="upload-info">
-          📂 <strong>ใส่เสียงน้องเอ็นโดะ (บันทึกลงเครื่องถาวร)</strong><br />
-          เลือกไฟล์ <code>line_01.mp3</code> – <code>line_21.mp3</code> พร้อมกันรวดเดียวได้เลย
+    <!-- Top Tab Switcher: Reader vs Settings -->
+    <div class="top-nav-bar">
+      <button type="button" class="nav-tab-btn active" id="tabReader" data-tab="reader">
+        📖 หน้าอ่านนิทาน
+      </button>
+      <button type="button" class="nav-tab-btn" id="tabSettings" data-tab="settings">
+        ⚙️ ตั้งค่า (Settings)
+      </button>
+    </div>
+
+    <!-- VIEW 1: READER -->
+    <div class="view-section active" id="viewReader">
+      <div class="sentence-list" id="sentenceList"></div>
+    </div>
+
+    <!-- VIEW 2: SETTINGS -->
+    <div class="view-section" id="viewSettings">
+      <div class="settings-card">
+        <h2 class="settings-title">🌓 โหมดหน้าจอ (UI Theme)</h2>
+        <div class="theme-group" id="themeGroup">
+          <button type="button" class="theme-btn" data-theme="light">☀️ กลางวัน</button>
+          <button type="button" class="theme-btn" data-theme="dark">🌙 กลางคืน</button>
+          <button type="button" class="theme-btn active" data-theme="system">📱 ตามเครื่อง</button>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-green btn-sm" id="btnBulkUpload">
-            📂 อัปโหลดชุดไฟล์เสียง
-          </button>
-          <button type="button" class="btn btn-danger-soft btn-sm" id="btnClearVoices">
-            🗑️ ล้างเสียงทั้งหมด
-          </button>
-        </div>
-        <input type="file" id="bulkAudioInput" class="hidden-input" accept="audio/*" multiple />
       </div>
 
-      <div id="statusToast" class="status-toast"></div>
+      <div class="settings-card">
+        <h2 class="settings-title">🎙️ จัดการเสียงน้องเอ็นโดะ & การอ่าน</h2>
+        <div class="upload-box">
+          <div class="upload-info">
+            📂 <strong>ใส่เสียงน้องเอ็นโดะ (บันทึกลงเครื่องถาวร)</strong><br />
+            เลือกไฟล์ <code>line_01.mp3</code> – <code>line_21.mp3</code> พร้อมกันรวดเดียวได้เลย
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-green btn-sm" id="btnBulkUpload">
+              📂 อัปโหลดชุดไฟล์เสียง
+            </button>
+            <button type="button" class="btn btn-danger-soft btn-sm" id="btnClearVoices">
+              🗑️ ล้างเสียงทั้งหมด
+            </button>
+          </div>
+          <input type="file" id="bulkAudioInput" class="hidden-input" accept="audio/*" multiple />
+        </div>
+        <div class="voice-lock-note">
+          🔒 ระบบป้องกันการทับเสียง: หากประโยคใดมีเสียงที่บันทึกหรืออัดไว้แล้ว การอัปโหลดชุดไฟล์เสียงซ้ำจะไม่ทับเสียงเดิม ยกเว้นกดปุ่ม "📁 ใส่ไฟล์เสียง" หรือ "🎤 อัดเสียง" เฉพาะประโยคนั้นเอง
+        </div>
 
-      <div class="panel-row" style="margin-top: 12px;">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span style="font-size:13px; font-weight:800; color:#475569;">🐢 ความเร็วเสียง:</span>
-          <div class="speed-group" id="speedGroup">
-            <button type="button" class="speed-btn" data-rate="0.78">ช้า</button>
-            <button type="button" class="speed-btn active" data-rate="0.95">ปกติ</button>
-            <button type="button" class="speed-btn" data-rate="1.15">เร็ว</button>
+        <div id="statusToast" class="status-toast"></div>
+
+        <div class="panel-row" style="margin-top: 14px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:13px; font-weight:800; color:var(--text-muted);">🐢 ความเร็วเสียง:</span>
+            <div class="speed-group" id="speedGroup">
+              <button type="button" class="speed-btn" data-rate="0.78">ช้า</button>
+              <button type="button" class="speed-btn active" data-rate="0.95">ปกติ</button>
+              <button type="button" class="speed-btn" data-rate="1.15">เร็ว</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft btn-sm" id="btnSoundFx">🔊 เอฟเฟกต์: เปิด</button>
+            <button type="button" class="btn btn-soft btn-sm" id="btnToggleAllThai">🇹🇭 แปลทั้งหมด</button>
+            <button type="button" class="btn btn-soft btn-sm" id="btnResetStars">🔄 เริ่มนับดาวใหม่</button>
           </div>
         </div>
+      </div>
 
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-soft btn-sm" id="btnToggleAllThai">🇹🇭 แปลทั้งหมด</button>
-          <button type="button" class="btn btn-soft btn-sm" id="btnResetStars">🔄 เริ่มนับดาวใหม่</button>
+      <!-- PWA Install Banner inside Settings -->
+      <div id="installBanner" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(90deg,#EEF2FF,#FDF2F8); border:2px solid #C7D2FE; border-radius:20px; padding:14px 16px; box-shadow:0 4px 12px rgba(15,23,42,0.05);">
+        <div style="font-size:13px; font-weight:800; color:#312E81; line-height:1.45;">
+          📲 <strong>ติดตั้งเป็นแอปบนหน้าจอหลัก (PWA)</strong><br/>
+          ใช้งานเต็มจอแบบไม่มีแถบเบราว์เซอร์ และเก็บเสียงน้องเอ็นโดะไว้ในเครื่อง
+        </div>
+        <button type="button" class="btn btn-purple btn-sm" id="btnInstallApp">⬇️ ติดตั้งแอป</button>
+        <div id="installGuideText" style="display:none; width:100%; font-size:12px; font-weight:700; color:#475569; background:#FFFFFF; padding:8px 12px; border-radius:12px;">
+          • บน Android / Chrome: กดเมนู ⋮ แล้วเลือก "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอหลัก"<br/>
+          • บน iPad / iPhone (Safari): กดปุ่มแชร์ (ลูกศรชี้ขึ้น) แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"
         </div>
       </div>
     </div>
-
-    <!-- Sentence Cards Container -->
-    <div class="sentence-list" id="sentenceList"></div>
   </div>
 
   <!-- Bottom Floating Action Bar -->
@@ -664,6 +892,8 @@
     let playbackToken = 0;
     let speechSafetyTimer = null;
     let pendingSingleUploadId = null;
+    let themeMode = "system"; // "light" | "dark" | "system"
+    let dbWriteQueue = Promise.resolve();
 
     const completedSet = new Set();
     const translatedSet = new Set();
@@ -679,12 +909,49 @@
     let recordingChunks = [];
     let recordingSentenceId = null;
 
-    // IndexedDB Setup
+    // Theme Handling (Light / Dark / System)
+    const systemDarkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+    function applyThemeMode(mode) {
+      themeMode = mode;
+      const isDark = mode === "dark" || (mode === "system" && systemDarkQuery && systemDarkQuery.matches);
+      document.body.classList.toggle("theme-dark", Boolean(isDark));
+      document.querySelectorAll("#themeGroup .theme-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === mode);
+      });
+      try {
+        localStorage.setItem("endo_ui_theme", mode);
+      } catch (e) {}
+    }
+
+    if (systemDarkQuery) {
+      const onSystemThemeChange = () => {
+        if (themeMode === "system") applyThemeMode("system");
+      };
+      if (systemDarkQuery.addEventListener) {
+        systemDarkQuery.addEventListener("change", onSystemThemeChange);
+      } else if (systemDarkQuery.addListener) {
+        systemDarkQuery.addListener(onSystemThemeChange);
+      }
+    }
+
+    // Tab Switcher (Reader / Settings)
+    function switchTab(tabName) {
+      const isSettings = tabName === "settings";
+      document.getElementById("tabReader").classList.toggle("active", !isSettings);
+      document.getElementById("tabSettings").classList.toggle("active", isSettings);
+      document.getElementById("viewReader").classList.toggle("active", !isSettings);
+      document.getElementById("viewSettings").classList.toggle("active", isSettings);
+    }
+
+    // IndexedDB Setup with serialized write queue
     const DB_NAME = "EndoBestFriendReaderDB";
     const STORE_NAME = "sentenceVoices";
+    let dbInstancePromise = null;
 
     function openVoiceDB() {
-      return new Promise((resolve, reject) => {
+      if (dbInstancePromise) return dbInstancePromise;
+      dbInstancePromise = new Promise((resolve, reject) => {
         if (!window.indexedDB) {
           reject(new Error("IndexedDB not supported"));
           return;
@@ -697,38 +964,68 @@
           }
         };
         req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onerror = () => {
+          dbInstancePromise = null;
+          reject(req.error);
+        };
       });
+      return dbInstancePromise;
+    }
+
+    function enqueueDBOperation(fn) {
+      dbWriteQueue = dbWriteQueue.then(fn, fn);
+      return dbWriteQueue;
     }
 
     async function saveVoiceToDB(id, blob) {
-      audioBlobMap.set(id, blob);
-      if (audioUrlCache.has(id)) {
-        URL.revokeObjectURL(audioUrlCache.get(id));
-        audioUrlCache.delete(id);
+      const numericId = Number(id);
+      // Clone/materialize blob immediately so file handle resets cannot invalidate data
+      const safeBlob = new Blob([await blob.arrayBuffer()], {
+        type: blob.type || "audio/mpeg"
+      });
+      audioBlobMap.set(numericId, safeBlob);
+      if (audioUrlCache.has(numericId)) {
+        URL.revokeObjectURL(audioUrlCache.get(numericId));
+        audioUrlCache.delete(numericId);
       }
-      try {
-        const db = await openVoiceDB();
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(blob, id);
-      } catch (err) {
-        console.warn("DB save warning:", err);
-      }
+
+      await enqueueDBOperation(async () => {
+        try {
+          const db = await openVoiceDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            const req = tx.objectStore(STORE_NAME).put(safeBlob, numericId);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (err) {
+          console.warn("DB save warning:", err);
+        }
+      });
     }
 
     async function deleteVoiceFromDB(id) {
-      audioBlobMap.delete(id);
-      if (audioUrlCache.has(id)) {
-        URL.revokeObjectURL(audioUrlCache.get(id));
-        audioUrlCache.delete(id);
+      const numericId = Number(id);
+      audioBlobMap.delete(numericId);
+      if (audioUrlCache.has(numericId)) {
+        URL.revokeObjectURL(audioUrlCache.get(numericId));
+        audioUrlCache.delete(numericId);
       }
-      try {
-        const db = await openVoiceDB();
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).delete(id);
-      } catch (err) {
-        console.warn("DB delete warning:", err);
-      }
+
+      await enqueueDBOperation(async () => {
+        try {
+          const db = await openVoiceDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).delete(numericId);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (err) {
+          console.warn("DB delete warning:", err);
+        }
+      });
     }
 
     async function clearAllVoicesFromDB() {
@@ -737,13 +1034,20 @@
         URL.revokeObjectURL(url);
       }
       audioUrlCache.clear();
-      try {
-        const db = await openVoiceDB();
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).clear();
-      } catch (err) {
-        console.warn("DB clear warning:", err);
-      }
+
+      await enqueueDBOperation(async () => {
+        try {
+          const db = await openVoiceDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (err) {
+          console.warn("DB clear warning:", err);
+        }
+      });
     }
 
     async function loadAllVoicesFromDB() {
@@ -770,11 +1074,12 @@
     }
 
     function getAudioUrlForSentence(id) {
-      if (!audioBlobMap.has(id)) return null;
-      if (!audioUrlCache.has(id)) {
-        audioUrlCache.set(id, URL.createObjectURL(audioBlobMap.get(id)));
+      const numericId = Number(id);
+      if (!audioBlobMap.has(numericId)) return null;
+      if (!audioUrlCache.has(numericId)) {
+        audioUrlCache.set(numericId, URL.createObjectURL(audioBlobMap.get(numericId)));
       }
-      return audioUrlCache.get(id);
+      return audioUrlCache.get(numericId);
     }
 
     // Web Audio Sound Effects
@@ -962,7 +1267,6 @@
         sharedAudio.playbackRate = playbackRate;
         sharedAudio.onended = handleComplete;
         sharedAudio.onerror = () => {
-          // Fallback to TTS if audio fails
           speakWithKidsTTS(item.en, myToken, handleComplete);
         };
         sharedAudio.play().catch(() => {
@@ -981,7 +1285,7 @@
       const utter = new SpeechSynthesisUtterance(text);
       if (selectedGirlVoice) utter.voice = selectedGirlVoice;
       utter.lang = "en-US";
-      utter.pitch = 1.38; // High cute kid girl pitch
+      utter.pitch = 1.38;
       utter.rate = playbackRate;
 
       const estimatedMs = Math.max(1800, (text.length * 75) / playbackRate + 900);
@@ -1007,6 +1311,7 @@
     // Read All from Sentence 1
     function startReadAll() {
       stopAllPlayback();
+      switchTab("reader");
       isReadingAll = true;
       updateReadAllButton();
 
@@ -1051,29 +1356,32 @@
       return null;
     }
 
-    // Handle Bulk Audio Upload
+    // Handle Bulk Audio Upload (never overwrites existing custom voice unless empty)
     async function handleBulkUpload(files) {
       if (!files || !files.length) return;
-      stopAllPlayback();
-
-      const fileArr = Array.from(files).sort((a, b) =>
+      const snapshotFiles = Array.from(files).sort((a, b) =>
         a.name.localeCompare(b.name, undefined, { numeric: true })
       );
+      stopAllPlayback();
 
       let matchedCount = 0;
+      let skippedExistingCount = 0;
       const unmatchedFiles = [];
 
-      for (const file of fileArr) {
+      for (const file of snapshotFiles) {
         const num = extractPrimarySentenceNumber(file.name);
         if (num && num >= 1 && num <= STORY_DATA.length) {
-          await saveVoiceToDB(num, file);
-          matchedCount++;
+          if (audioBlobMap.has(num)) {
+            skippedExistingCount++;
+          } else {
+            await saveVoiceToDB(num, file);
+            matchedCount++;
+          }
         } else {
           unmatchedFiles.push(file);
         }
       }
 
-      // Assign any unmatched files sequentially to remaining empty slots
       if (unmatchedFiles.length > 0) {
         let nextSlot = 1;
         for (const file of unmatchedFiles) {
@@ -1091,13 +1399,14 @@
       renderSentences();
       updateCounters();
       playTone("win");
-      showToast(`✅ อัปโหลดและบันทึกเสียงน้องเอ็นโดะสำเร็จ ${matchedCount} ประโยค!`);
+      const extraMsg = skippedExistingCount > 0 ? ` (คงเสียงเดิมที่บันทึกไว้แล้ว ${skippedExistingCount} ประโยค)` : "";
+      showToast(`✅ เพิ่มเสียงน้องเอ็นโดะสำเร็จ ${matchedCount} ประโยค${extraMsg}`);
     }
 
-    // Handle Single Sentence Upload
+    // Handle Single Sentence Upload (explicit replacement for that single sentence only)
     async function handleSingleUpload(file) {
       if (!file || !pendingSingleUploadId) return;
-      const targetId = pendingSingleUploadId;
+      const targetId = Number(pendingSingleUploadId);
       pendingSingleUploadId = null;
       await saveVoiceToDB(targetId, file);
       renderSentences();
@@ -1108,7 +1417,8 @@
 
     // Microphone Recording per Sentence
     async function toggleRecording(id) {
-      if (recordingSentenceId === id && mediaRecorder) {
+      const numericId = Number(id);
+      if (recordingSentenceId === numericId && mediaRecorder) {
         mediaRecorder.stop();
         return;
       }
@@ -1125,7 +1435,7 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         recordingChunks = [];
-        recordingSentenceId = id;
+        recordingSentenceId = numericId;
         mediaRecorder = new MediaRecorder(stream);
 
         mediaRecorder.ondataavailable = (e) => {
@@ -1149,7 +1459,7 @@
 
         mediaRecorder.start();
         renderSentences();
-        showToast(`🔴 กำลังอัดเสียงประโยคที่ ${id}... กดปุ่มเดิมอีกครั้งเมื่อพูดจบ`);
+        showToast(`🔴 กำลังอัดเสียงประโยคที่ ${numericId}... กดปุ่มเดิมอีกครั้งเมื่อพูดจบ`);
       } catch (err) {
         recordingSentenceId = null;
         showToast("⚠️ กรุณาอนุญาตการใช้ไมโครโฟน หรือเปิดเว็บผ่าน HTTPS");
@@ -1292,6 +1602,16 @@
     }
 
     // Event Bindings
+    document.getElementById("tabReader").addEventListener("click", () => switchTab("reader"));
+    document.getElementById("tabSettings").addEventListener("click", () => switchTab("settings"));
+
+    document.getElementById("themeGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".theme-btn");
+      if (!btn) return;
+      playTone("pop");
+      applyThemeMode(btn.dataset.theme);
+    });
+
     document.getElementById("btnBulkUpload").addEventListener("click", () => {
       const input = document.getElementById("bulkAudioInput");
       input.value = "";
@@ -1299,12 +1619,16 @@
     });
 
     document.getElementById("bulkAudioInput").addEventListener("change", (e) => {
-      handleBulkUpload(e.target.files);
+      const filesCopy = e.target.files;
+      e.target.value = "";
+      handleBulkUpload(filesCopy);
     });
 
     document.getElementById("singleAudioInput").addEventListener("change", (e) => {
       if (e.target.files && e.target.files[0]) {
-        handleSingleUpload(e.target.files[0]);
+        const fileCopy = e.target.files[0];
+        e.target.value = "";
+        handleSingleUpload(fileCopy);
       }
     });
 
@@ -1367,13 +1691,56 @@
     document.getElementById("btnStopAll").addEventListener("click", () => {
       stopAllPlayback();
     });
-if ("serviceWorker" in navigator) {
+
+    // Register Service Worker & Install Prompt Handler
+    let deferredInstallPrompt = null;
+    const installBanner = document.getElementById("installBanner");
+    const btnInstallApp = document.getElementById("btnInstallApp");
+    const installGuideText = document.getElementById("installGuideText");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBanner) {
+        installBanner.style.display = "flex";
+      }
+    });
+
+    if (btnInstallApp) {
+      btnInstallApp.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice.outcome === "accepted" && installBanner) {
+            installBanner.style.display = "none";
+          }
+        } else if (installGuideText) {
+          installGuideText.style.display = "block";
+        }
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (installBanner) installBanner.style.display = "none";
+      showToast("🎉 ติดตั้งแอป My Best Friend ลงหน้าจอหลักสำเร็จแล้ว!");
+    });
+
+    if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
     // Initialize App
     (async function init() {
+      let savedTheme = "system";
+      try {
+        const t = localStorage.getItem("endo_ui_theme");
+        if (t === "light" || t === "dark" || t === "system") savedTheme = t;
+      } catch (e) {}
+      applyThemeMode(savedTheme);
       await loadAllVoicesFromDB();
       renderSentences();
       updateCounters();
