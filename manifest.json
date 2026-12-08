@@ -1,9 +1,9 @@
 {
-  "id": "./index.html",
+  "id": "./",
   "name": "My Best Friend - Endo Reader",
   "short_name": "My Best Friend",
   "description": "แอปอ่านออกเสียงและแปลภาษาไทยเรื่อง My Best Friend สำหรับเด็กเล็ก พร้อมระบบบันทึกเสียงลงเครื่องถาวร",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -47,8 +47,3 @@
     }
   ]
 }
-```[cite: 17]
-
-### ตรวจสอบหลังอัปโหลดขึ้น GitHub
-* อัปโหลด `icon-192.png`, `icon-512.png` และ `manifest.json` ลงในโฟลเดอร์ `My-best-friend` บน GitHub ให้ครบทั้ง 3 ไฟล์[cite: 12, 14]
-* เปิดดู `[https://mongday-hub.github.io/My-best-friend/icon-192.png](https://mongday-hub.github.io/My-best-friend/icon-192.png)` และ `[https://mongday-hub.github.io/My-best-friend/manifest.json](https://mongday-hub.github.io/My-best-friend/manifest.json)` ในเบราว์เซอร์เพื่อยืนยันว่าขึ้นรูปและข้อความ JSON ปกติ ก่อนกลับไปกดปุ่มรีเฟรช (**↻**) บน PWABuilder ครับ[cite: 12, 13, 17]
