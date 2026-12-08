@@ -1367,7 +1367,11 @@
     document.getElementById("btnStopAll").addEventListener("click", () => {
       stopAllPlayback();
     });
-
+if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
     // Initialize App
     (async function init() {
       await loadAllVoicesFromDB();
